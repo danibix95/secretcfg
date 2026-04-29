@@ -1,0 +1,85 @@
+name: Checks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/**"
+      - "package.json"
+      - "deno.json"
+      - "deno.lock"
+      - "lib/**/*.ts"
+      - "tests/**/*.ts"
+      - "examples/**/*.ts"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/**"
+      - "package.json"
+      - "deno.json"
+      - "deno.lock"
+      - "lib/**/*.ts"
+      - "tests/**/*.ts"
+      - "examples/**/*.ts"
+
+# cancels in-progress runs for PRs, but lets pushes to main finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# explicitly sets default token permissions to read-only
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint Code and Types
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          show-progress: false
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@667a34cdef165d8d2b2e98dde39547c9daac7282 # v2.0.4
+        with:
+          deno-version-file: .tool-versions
+          cache: true
+
+      - name: Install dependencies
+        run: deno install --frozen
+
+      - name: Run linter
+        run: deno lint
+
+      - name: Run types checker
+        run: deno check
+
+  tests:
+    needs:
+      - checks
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          show-progress: false
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@667a34cdef165d8d2b2e98dde39547c9daac7282 # v2.0.4
+        with:
+          deno-version-file: .tool-versions
+          cache: true
+
+      - name: Install dependencies
+        run: deno install --frozen
+
+      - name: Execute Tests
+        run: deno test --allow-read --allow-env
