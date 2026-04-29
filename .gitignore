@@ -1,7 +1,8 @@
-# dependencies
+# dependencies folder
 node_modules
 
-# build folder
-dist
+# environment
+*.env*
 
-.npmrc
+# output folders
+coverage

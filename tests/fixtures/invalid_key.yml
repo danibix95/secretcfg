@@ -1,0 +1,4 @@
+coolSecret:
+  nested:
+    under:
+      tree: treasure
