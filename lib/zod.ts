@@ -11,12 +11,60 @@ import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import { z } from 'zod'
 
-const fromPlain = z.string().meta({
+// ========= Explicit types for publishing the library ========= //
+
+type EnvConfigZodObject = z.ZodObject<{
+  type: z.ZodLiteral<'env'>
+  key: z.ZodString
+  optional: z.ZodOptional<z.ZodDefault<z.ZodBoolean>>
+  encoding: z.ZodOptional<
+    z.ZodEnum<{
+      base64: 'base64'
+    }>
+  >
+}, z.core.$strip>
+
+type FileConfigZodObject = z.ZodObject<{
+  type: z.ZodLiteral<'file'>
+  path: z.ZodString
+  key: z.ZodOptional<z.ZodString>
+  encoding: z.ZodOptional<
+    z.ZodEnum<{
+      base64: 'base64'
+    }>
+  >
+}, z.core.$strip>
+
+type FromEnvZodPipe = z.ZodPipe<
+  EnvConfigZodObject,
+  z.ZodTransform<string, {
+    type: 'env'
+    key: string
+    optional?: boolean | undefined
+    encoding?: 'base64' | undefined
+  }>
+>
+
+type FromFileZodPipe = z.ZodPipe<
+  FileConfigZodObject,
+  z.ZodTransform<string, {
+    type: 'file'
+    path: string
+    key?: string | undefined
+    encoding?: 'base64' | undefined
+  }>
+>
+
+type ZodSecretZodUnion = z.ZodUnion<readonly [z.ZodString, FromEnvZodPipe, FromFileZodPipe]>
+
+// ============================================================= //
+
+const fromPlain: z.ZodString = z.string().meta({
   title: 'PlainSecretConfig',
   description: 'a secret value stored directly as plain text',
 })
 
-const envConfig = z
+const envConfig: EnvConfigZodObject = z
   .object({
     type: z.literal('env'),
     key: z.string().min(1),
@@ -29,7 +77,7 @@ const envConfig = z
     description: 'a secret whose value must be loaded from an environment variable',
   })
 
-const fileConfig = z
+const fileConfig: FileConfigZodObject = z
   .object({
     type: z.literal('file'),
     path: z.string().min(1),
@@ -42,8 +90,8 @@ const fileConfig = z
     description: 'a secret whose value must be loaded from a file or a key within a file',
   })
 
-const fromEnv = envConfig.transform(loadFromEnv)
-const fromFile = fileConfig.transform(loadFromFile)
+const fromEnv: FromEnvZodPipe = envConfig.transform(loadFromEnv)
+const fromFile: FromFileZodPipe = fileConfig.transform(loadFromFile)
 
 function loadFromEnv(t: EnvConfig, ctx: z.RefinementCtx): string {
   const value = process.env[t.key]
@@ -194,7 +242,11 @@ function isZodPipeDef(zodTypeDef: z.core.$ZodTypeDef): zodTypeDef is z.core.$Zod
  *
  *  Inspired by https://docs.rs/secret_rs/latest/secret_rs/
  */
-export const zodSecret = z.union([fromPlain, fromEnv, fromFile]).meta({
+export const zodSecret: ZodSecretZodUnion = z.union([
+  fromPlain,
+  fromEnv,
+  fromFile,
+]).meta({
   id: 'ZodSecret',
   title: 'ZodSecret',
   description: 'A secret container, which resolves its value depending on the configured type',
