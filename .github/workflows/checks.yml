@@ -66,6 +66,9 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout Repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -85,20 +88,21 @@ jobs:
         run: deno test -P --coverage=cov_profile
 
       - name: Post Coverage Report
+        if: ${{ github.event_name == 'pull_request' }}
         run: |
-          # 1. Generate the human-readable summary
+          REPORT_HEADER="## 📊 Coverage Summary"
           SUMMARY=$(deno coverage cov_profile)
           
-          # 2. Build the markdown comment
-          REPORT_BODY=$(cat <<EOF
-          ## 📊 Coverage Summary
-          \`\`\`
-          $SUMMARY
-          \`\`\`
-          EOF
-          )
-          
-          # 3. Post to PR
-          echo "$REPORT_BODY" | gh pr comment ${{ github.event.pull_request.number }} --body-file -
+          # Build body
+          printf -v REPORT_BODY "%s\n\`\`\`\n%s\n\`\`\`" "$REPORT_HEADER" "$SUMMARY"
+
+          # Search for existing comment
+          EXISTING_COMMENT_ID=$(gh pr view ${{ github.event.pull_request.number }} --json comments -q ".comments[] | select(.body | contains(\"$REPORT_HEADER\")) | .id" | head -n 1)
+
+          if [ -z "$EXISTING_COMMENT_ID" ]; then
+            echo "$REPORT_BODY" | gh pr comment ${{ github.event.pull_request.number }} --body-file -
+          else
+            echo "$REPORT_BODY" | gh pr comment ${{ github.event.pull_request.number }} --edit-last --body-file -
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
