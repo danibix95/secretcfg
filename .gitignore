@@ -3,6 +3,8 @@ node_modules
 
 # environment
 *.env*
+!tests/fixtures/fake.env
+!tests/fixtures/invalid.env
 
 # output folders
 coverage
