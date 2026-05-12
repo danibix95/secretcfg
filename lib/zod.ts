@@ -143,7 +143,7 @@ function extractKey({
   parse: (data: string) => Record<string, unknown>
   ctx: z.RefinementCtx
   encoding: 'base64' | undefined
-}) {
+}): string {
   const config = parse(rawConfig)
 
   if (config[key] && ['string', 'number', 'boolean'].includes(typeof config[key])) {
@@ -164,7 +164,7 @@ function decode(value: string, requestedEncoding?: 'base64') {
   return value
 }
 
-function parseYaml(content: string) {
+function parseYaml(content: string): Record<string, unknown> {
   const output = parseYamlRaw(content)
 
   if (!output) {
@@ -182,7 +182,7 @@ function parseYaml(content: string) {
   return output as Record<string, unknown>
 }
 
-function errorMessage(err: unknown) {
+function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : ''
 }
 

@@ -5,6 +5,7 @@
     "jsr:@std/ini@^1.0.0-rc.9": "1.0.0-rc.9",
     "jsr:@std/internal@^1.0.12": "1.0.12",
     "jsr:@std/path@^1.1.4": "1.1.4",
+    "jsr:@std/semver@^1.0.8": "1.0.8",
     "jsr:@std/yaml@^1.1.0": "1.1.0",
     "npm:@dotenvx/dotenvx@^1.65.0": "1.65.0",
     "npm:zod@^4.4.3": "4.4.3"
@@ -27,6 +28,9 @@
       "dependencies": [
         "jsr:@std/internal"
       ]
+    },
+    "@std/semver@1.0.8": {
+      "integrity": "dc830e8b8b6a380c895d53fbfd1258dc253704ca57bbe1629ac65fd7830179b7"
     },
     "@std/yaml@1.1.0": {
       "integrity": "fc1c5c63e05c4c5eb6118355f557958035d41940d6c29d35b306ef7155d6edb0"
@@ -205,6 +209,7 @@
       "jsr:@std/assert@^1.0.19",
       "jsr:@std/ini@^1.0.0-rc.9",
       "jsr:@std/path@^1.1.4",
+      "jsr:@std/semver@^1.0.8",
       "jsr:@std/yaml@^1.1.0",
       "npm:@dotenvx/dotenvx@^1.65.0",
       "npm:zod@^4.4.3"
