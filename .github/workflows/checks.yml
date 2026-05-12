@@ -82,4 +82,23 @@ jobs:
         run: deno install --frozen
 
       - name: Execute Tests
-        run: deno test --allow-read --allow-env
+        run: deno test -P --coverage=cov_profile
+
+      - name: Post Coverage Report
+        run: |
+          # 1. Generate the human-readable summary
+          SUMMARY=$(deno coverage cov_profile)
+          
+          # 2. Build the markdown comment
+          REPORT_BODY=$(cat <<EOF
+          ## 📊 Coverage Summary
+          \`\`\`
+          $SUMMARY
+          \`\`\`
+          EOF
+          )
+          
+          # 3. Post to PR
+          echo "$REPORT_BODY" | gh pr comment ${{ github.event.pull_request.number }} --body-file -
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

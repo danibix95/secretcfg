@@ -1,3 +1,7 @@
+/** ZodSecret module
+ *
+ * @module @danibix95/secretcfg/zod
+ */
 import dotenvx from '@dotenvx/dotenvx'
 import { parse as parseIni } from '@std/ini'
 import * as path from '@std/path'
@@ -191,7 +195,7 @@ function isZodPipeDef(zodTypeDef: z.core.$ZodTypeDef): zodTypeDef is z.core.$Zod
  *  Inspired by https://docs.rs/secret_rs/latest/secret_rs/
  */
 export const zodSecret = z.union([fromPlain, fromEnv, fromFile]).meta({
-  id: 'zod_secret',
+  id: 'ZodSecret',
   title: 'ZodSecret',
   description: 'A secret container, which resolves its value depending on the configured type',
 })
@@ -202,11 +206,11 @@ export type ZodSecret = z.infer<typeof zodSecret>
 
 /** A function that overrides the JSON schema definition of a Zod Secret with its input one.
  *  This is necessary since Zod Secret relies on transform operation,
- *  which is unrepresentable as JSON schema.
+ *  which cannot be represented as JSON schema.
  *
  * @param ctx
  */
-export function ZodSecretOverride(ctx: {
+export function zodSecretSchemaOverride(ctx: {
   zodSchema: z.core.$ZodTypes
   jsonSchema: z.core.JSONSchema.BaseSchema
   path: (string | number)[]

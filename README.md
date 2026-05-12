@@ -1,22 +1,27 @@
 # Secretcfg
 
-`secretcfg` is a library exposing custom types, using parsing/validation libraries,
-for loading sensitive values, either from environment variables or from file system,
-into a centralized configuration.
+`secretcfg` is a library exposing custom types, using existing parsing/validation
+libraries, for loading sensitive values, either from environment variables or
+from file system, into a centralized configuration.
 
-It is inspired by the Rust library [`secret_rs`](https://docs.rs/secret_rs/latest/secret_rs/),
-the goal of this library is twofold:
+It is inspired by the Rust library [`secret_rs`](https://docs.rs/secret_rs/latest/secret_rs/) and the goal of this library is twofold:
 
 - **Improve developer experience**: centralize all application configuration in one location,
   allowing both sensitive and non-sensitive values to be accessed within the same data structure.
 - **Simplify secret management**: facilitate secret injection in cloud-native environments
   (e.g., Kubernetes) where secrets are often provided as environment variables or mounted files.
 
+In the following sections are described for which parsing/validation libraries
+this project provides a type:
+
+| Parsing / Validation Library | Provided Type          |
+|------------------------------|------------------------|
+| [Zod](https://zod.dev/)      | [ZodSecret](#zod-secret) |
 
 ## Zod Secret
 
-`ZodSecret` is a custom Zod type that supports injecting secrets from the file system
-or environment variables into a configuration data structure.
+`ZodSecret` is a custom Zod type that supports injecting secrets from the
+file system or environment variables into a configuration data structure.
 
 ### Overview
 
@@ -93,7 +98,7 @@ Here are the supported ways to define a secret within your configuration:
 
 ```ts
 import { z } from 'zod'
-import { ZodSecret } from '@danibix/secretcfg'
+import { ZodSecret } from '@danibix/secretcfg/zod'
 
 const configSchema = z.object({
   plainString: ZodSecret,
@@ -120,6 +125,39 @@ const config = configSchema.parse({
   }
 })
 ```
+
+#### JSON Schema generation
+
+`ZodSecret` leverage the `transform` feature of Zod. Consequently it cannot be represented
+directly as a JSON schema type (see [_unrepresentable_](https://zod.dev/json-schema?id=unrepresentable#unrepresentable)).
+In fact, trying to generate a JSON schema that includes a `ZodSecret` would raise an error by default.
+
+To address this limitation, this library provides a function (`zodSecretSchemaOverride`) that
+overrides the `ZodSecret` default definition, loading the input type schema and setting it
+in the correct output property.
+
+The function can be used as follows:
+
+```ts
+import { z } from 'zod'
+import { zodSecretSchemaOverride } from '@danibix95/secretcfg/zod'
+
+const configSchema = z.object({
+  plainString: ZodSecret,
+  sensitiveEnvValue: ZodSecret,
+  sensitiveFileContent: ZodSecret,
+  sensitiveFileKeyValue: ZodSecret,
+})
+
+console.info(JSON.stringify(z.toJSONSchema(zodConfig, { override: zodSecretSchemaOverride, unrepresentable: 'any' })))
+```
+
+> [!WARNING]
+> It is necessary to set `unrepresentable` as `any`, so that processing those
+> kind of types does not raise an error.  
+> Beware that other unrepresentable types in your schema will be defined
+> as `any`, that is `{}`, meaning that errors are just skipped.
+
 
 #### Error Handling
 

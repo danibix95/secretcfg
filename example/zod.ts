@@ -1,4 +1,4 @@
-import { zodSecret } from '@danibix/secretcfg'
+import { zodSecret } from '@danibix/secretcfg/zod'
 import process from 'node:process'
 import { z } from 'zod'
 

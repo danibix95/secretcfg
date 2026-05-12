@@ -1,8 +1,8 @@
+import { type EnvConfig, type FileConfig, zodSecret, zodSecretSchemaOverride } from '@danibix/secretcfg/zod'
 import { assertEquals } from '@std/assert'
 import { resolve } from '@std/path'
 import process from 'node:process'
 import z from 'zod'
-import { type EnvConfig, type FileConfig, zodSecret, ZodSecretOverride } from '../lib/zod.ts'
 
 Deno.test('Zod Secret', async (t) => {
   await t.step('OK', async (t) => {
@@ -372,12 +372,12 @@ Deno.test('Zod Secret', async (t) => {
       '$schema': 'https://json-schema.org/draft/2020-12/schema',
       'type': 'object',
       'properties': {
-        'prop': { '$ref': '#/$defs/zod_secret' },
+        'prop': { '$ref': '#/$defs/ZodSecret' },
       },
       'required': ['prop'],
       'additionalProperties': false,
       '$defs': {
-        'zod_secret': {
+        'ZodSecret': {
           'anyOf': [
             {
               'type': 'string',
@@ -394,7 +394,6 @@ Deno.test('Zod Secret', async (t) => {
               },
               'required': ['type', 'key'],
               'additionalProperties': false,
-              'id': 'EnvSecretConfig',
               'title': 'EnvSecretConfig',
               'description': 'a secret whose value must be loaded from an environment variable',
             },
@@ -408,12 +407,10 @@ Deno.test('Zod Secret', async (t) => {
               },
               'required': ['type', 'path'],
               'additionalProperties': false,
-              'id': 'FileSecretConfig',
               'title': 'FileSecretConfig',
               'description': 'a secret whose value must be loaded from a file or a key within a file',
             },
           ],
-          'id': 'zod_secret',
           'title': 'ZodSecret',
           'description': 'A secret container, which resolves its value depending on the configured type',
         },
@@ -421,7 +418,7 @@ Deno.test('Zod Secret', async (t) => {
     }
 
     assertEquals(
-      JSON.stringify(z.toJSONSchema(zodConfig, { override: ZodSecretOverride, unrepresentable: 'any' })),
+      JSON.stringify(z.toJSONSchema(zodConfig, { override: zodSecretSchemaOverride, unrepresentable: 'any' })),
       JSON.stringify(expected),
     )
   })

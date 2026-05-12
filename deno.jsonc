@@ -1,0 +1,66 @@
+{
+  "name": "@danibix95/secretcfg",
+  "version": "0.0.1",
+  "license": "MIT",
+  "test": {
+    "permissions": {
+      "env": true,
+      "read": true
+    }
+  },
+  "tasks": {
+    "zod:example": "deno run --allow-env --allow-read --allow-write ./example/zod.ts"
+  },
+  "exports": {
+    "./zod": "./lib/zod.ts"
+  },
+  "imports": {
+    "@dotenvx/dotenvx": "npm:@dotenvx/dotenvx@^1.65.0",
+    "@std/ini": "jsr:@std/ini@^1.0.0-rc.9",
+    "@std/path": "jsr:@std/path@^1.1.4",
+    "@std/yaml": "jsr:@std/yaml@^1.1.0",
+    "@std/assert": "jsr:@std/assert@^1.0.19", // dev
+    "zod": "npm:zod@^4.4.3",
+    // Package local export
+    "@danibix/secretcfg/zod": "./lib/zod.ts"
+  },
+  "minimumDependencyAge": 2880,
+  "nodeModulesDir": "auto",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "verbatimModuleSyntax": true
+  },
+  "fmt": {
+    "useTabs": false,
+    "lineWidth": 120,
+    "indentWidth": 2,
+    "semiColons": false,
+    "singleQuote": true,
+    "proseWrap": "always",
+    "include": [
+      "lib/",
+      "examples/",
+      "tests/"
+    ],
+    "exclude": [
+      "node_modules",
+      ".git",
+      ".gitignore",
+      "tests/fixtures"
+    ]
+  },
+  "lint": {
+    "include": [
+      "lib/",
+      "examples/",
+      "tests/"
+    ],
+    "rules": {
+      "tags": [
+        "recommended"
+      ]
+    }
+  }
+}
