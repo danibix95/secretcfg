@@ -19,7 +19,7 @@
     "./zod": "./lib/zod.ts"
   },
   "imports": {
-    "@dotenvx/dotenvx": "npm:@dotenvx/dotenvx@^1.65.0",
+    "@dotenvx/dotenvx": "npm:@dotenvx/dotenvx@^1.73.1",
     "@std/ini": "jsr:@std/ini@^1.0.0-rc.9",
     "@std/path": "jsr:@std/path@^1.1.4",
     "@std/semver": "jsr:@std/semver@^1.0.8",
