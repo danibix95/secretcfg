@@ -5,11 +5,12 @@
   "test": {
     "permissions": {
       "env": true,
-      "read": true
+      "read": true,
+      "sys": ["homedir", "uid"]
     }
   },
   "tasks": {
-    "zod:example": "deno run --allow-env --allow-read --allow-write ./example/zod.ts",
+    "zod:example": "deno run --allow-env --allow-read --allow-write --allow-sys=homedir,uid ./example/zod.ts",
     "bump:patch": "deno run -A .dev/bump.ts patch && deno run tag",
     "bump:minor": "deno run -A .dev/bump.ts minor && deno run tag",
     "bump:major": "deno run -A .dev/bump.ts major && deno run tag",
@@ -19,13 +20,13 @@
     "./zod": "./lib/zod.ts"
   },
   "imports": {
-    "@dotenvx/dotenvx": "npm:@dotenvx/dotenvx@^1.65.0",
+    "@dotenvx/dotenvx": "npm:@dotenvx/dotenvx@^2.38.2",
     "@std/ini": "jsr:@std/ini@^1.0.0-rc.9",
-    "@std/path": "jsr:@std/path@^1.1.5",
+    "@std/path": "jsr:@std/path@^1.1.6",
     "@std/semver": "jsr:@std/semver@^1.0.8",
-    "@std/yaml": "jsr:@std/yaml@^1.1.1",
+    "@std/yaml": "jsr:@std/yaml@^1.3.0",
     "@std/assert": "jsr:@std/assert@^1.0.19",
-    "zod": "npm:zod@^4.4.3",
+    "zod": "npm:zod@^4.6.7",
     "@danibix/secretcfg/zod": "./lib/zod.ts"
   },
   "minimumDependencyAge": 2880,

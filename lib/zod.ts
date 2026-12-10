@@ -282,7 +282,30 @@ export function zodSecretSchemaOverride(ctx: {
       // remove schema version, since it already specified at the root of the schema
       delete schema.$schema
 
-      return schema
+      return inlineRootDefinition(schema)
     })
   }
+}
+
+/** zod moves a root schema that has an `id` into `$defs` and replaces it with a `$ref`.
+ *  once embedded into another schema, that `$ref` would point to a definition missing from the root:
+ *  inline the definition back, so that the embedded schema stays self-contained.
+ *
+ * @param schema
+ */
+function inlineRootDefinition(schema: z.core.JSONSchema.BaseSchema): z.core.JSONSchema.BaseSchema {
+  const { $ref, $defs, ...rest } = schema
+  const defsKeys = Object.keys($defs ?? {})
+
+  // only handle the case of a single definition referenced by the root
+  if (!$ref || !$defs || defsKeys.length !== 1 || $ref !== `#/$defs/${defsKeys[0]}`) {
+    return schema
+  }
+
+  const definition = $defs[defsKeys[0]]
+  if (typeof definition !== 'object') {
+    return schema
+  }
+
+  return { ...rest, ...definition }
 }
