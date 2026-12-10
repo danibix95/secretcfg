@@ -1,12 +1,16 @@
 {
   "name": "@danibix95/secretcfg",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "test": {
     "permissions": {
       "env": true,
       "read": true,
-      "sys": ["homedir", "uid", "osRelease"]
+      "sys": [
+        "homedir",
+        "uid",
+        "osRelease"
+      ]
     }
   },
   "tasks": {
