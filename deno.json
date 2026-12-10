@@ -6,11 +6,11 @@
     "permissions": {
       "env": true,
       "read": true,
-      "sys": ["homedir", "uid"]
+      "sys": ["homedir", "uid", "osRelease"]
     }
   },
   "tasks": {
-    "zod:example": "deno run --allow-env --allow-read --allow-write --allow-sys=homedir,uid ./example/zod.ts",
+    "zod:example": "deno run --allow-env --allow-read --allow-write --allow-sys=homedir,uid,osRelease ./example/zod.ts",
     "bump:patch": "deno run -A .dev/bump.ts patch && deno run tag",
     "bump:minor": "deno run -A .dev/bump.ts minor && deno run tag",
     "bump:major": "deno run -A .dev/bump.ts major && deno run tag",
